@@ -497,8 +497,8 @@ function answer(choice) {
   const last = state.index + 1 >= state.queue.length;
   const mark = !scored ? '' : correct ? dotText('OK', 24, '') : dotText('NG', 24, '');
   document.getElementById('after').innerHTML = `<p class="feedback ${correct ? '' : 'ng'}" role="status">${mark}<span>${esc(text)}</span></p>
-    ${explanationHtml(q)}
-    <button class="primary full" id="next">${last ? '結果を見る' : '次へ'}</button>`;
+    <button class="primary full" id="next">${last ? '結果を見る' : '次へ'}</button>
+    ${explanationHtml(q)}`;
   const flag = document.getElementById('flag');
   if (flag) {
     flag.onclick = () => {
