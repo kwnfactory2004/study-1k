@@ -197,6 +197,7 @@ function renderHome() {
     <div class="bento">
       <button class="card tile" id="all"><div class="label">全部の分野</div><div class="num">${dotText('ALL >', 32, 'すべて')}</div><div class="state">分野や年度を選んで解く</div></button>
       ${FIELDS.map((f) => statTile(f, stats[f])).join('')}
+      <button class="card tile span-2" id="answers"><div class="label">年度ごとの答え一覧</div><div class="num">${dotText('KEY >', 32, '答え')}</div><div class="state">年度を選んで、正解を一覧で見る</div></button>
       <button class="card tile dark span-2" id="review"><div class="label">復習モード</div><div class="num">${dotText(`${wrongCount}`, 32, `${wrongCount}問`)}</div><div class="state">${wrongCount ? '間違えた問題だけを解く（正解すると外れます）' : '間違えた問題はありません'}</div></button>
     </div>
     <p class="error" id="reviewMsg" role="alert"></p>
@@ -219,7 +220,29 @@ function renderHome() {
   });
   document.getElementById('all').onclick = () => openSetup(FIELDS);
   document.getElementById('review').onclick = startReview;
+  document.getElementById('answers').onclick = () => { location.hash = '#answers'; };
   setupBackupButtons();
+}
+
+// 年度ごとの答え一覧。答えは暗号化データを開いて取り出す（公開ファイルに答えは入れない）
+async function renderAnswers(year = state.meta.years[state.meta.years.length - 1]) {
+  const chipsHtml = state.meta.years.map((y) => `<label class="chip"><input type="radio" name="ay" value="${esc(y)}" ${y === year ? 'checked' : ''}>${esc(yearLabel(y))}</label>`).join('');
+  app.innerHTML = `${hero('ANSWERS')}<div class="card"><button class="secondary" id="back">← ホームへ</button>
+    <h2>${esc(yearLabelWithExam(year))} の答え</h2><div class="chips" id="ayChips">${chipsHtml}</div>
+    <div id="ayBody" class="sub">読み込み中…</div></div>`;
+  document.getElementById('back').onclick = () => { location.hash = '#home'; };
+  app.querySelectorAll('input[name="ay"]').forEach((el) => { el.onchange = () => renderAnswers(el.value); });
+  try {
+    await loadYears([year]);
+  } catch {
+    const b = document.getElementById('ayBody');
+    if (state.current === 'answers' && b) b.textContent = '読み込めませんでした。通信を確認してください';
+    return;
+  }
+  const body = document.getElementById('ayBody');
+  if (state.current !== 'answers' || !body) return;
+  body.className = 'answer-grid';
+  body.innerHTML = state.bundles[year].map((q) => `<div class="ans"><span class="no">${q.no}</span><span class="val">${q.answer == null ? '全員正解' : q.answer}</span></div>`).join('');
 }
 
 function setupBackupButtons() {
@@ -550,6 +573,7 @@ function render() {
   if (page === 'setup') renderSetup();
   else if (page === 'quiz') renderQuiz();
   else if (page === 'result') renderResult();
+  else if (page === 'answers') renderAnswers();
   else renderHome();
 }
 

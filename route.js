@@ -4,6 +4,7 @@ export function resolvePage(page, { hasKey, hasSetup, inQuiz, hasResults }) {
   if (!hasKey) return 'lock';
   if (inQuiz) return page === 'quiz' ? 'quiz' : resultOrHome;
   if (page === 'quiz' || page === 'result') return resultOrHome;
+  if (page === 'answers') return 'answers';
   if (page === 'setup') return hasSetup ? 'setup' : 'home';
   return 'home';
 }
