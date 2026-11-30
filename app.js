@@ -1,5 +1,5 @@
 import { deriveKey, decryptBundle } from './crypto.js';
-import { FIELDS, buildQueue, fieldStats, isOldYear, questionId, recordAnswer, setupError, toggleFlag, wrongIds, yearLabel, yearLabelWithExam } from './stats.js';
+import { FIELDS, buildQueue, examLabel, fieldStats, isOldYear, questionId, recordAnswer, setupError, toggleFlag, wrongIds, yearLabel, yearLabelWithExam } from './stats.js';
 import { MAX_BACKUP_BYTES, backupFileName, buildBackup, parseBackup } from './backup.js';
 import { resolvePage } from './route.js';
 import { dotText } from './dotfont.js';
@@ -226,7 +226,7 @@ function renderHome() {
 
 // 年度ごとの答え一覧。答えは暗号化データを開いて取り出す（公開ファイルに答えは入れない）
 async function renderAnswers(year = state.meta.years[state.meta.years.length - 1]) {
-  const chipsHtml = state.meta.years.map((y) => `<label class="chip"><input type="radio" name="ay" value="${esc(y)}" ${y === year ? 'checked' : ''}>${esc(yearLabel(y))}</label>`).join('');
+  const chipsHtml = state.meta.years.map((y) => `<label class="chip"><input type="radio" name="ay" value="${esc(y)}" ${y === year ? 'checked' : ''}>${esc(examLabel(y).replace('3月実施', ''))}</label>`).join('');
   app.innerHTML = `${hero('ANSWERS')}<div class="card"><button class="secondary" id="back">← ホームへ</button>
     <h2>${esc(yearLabelWithExam(year))} の答え</h2><div class="chips" id="ayChips">${chipsHtml}</div>
     <div id="ayBody" class="sub">読み込み中…</div></div>`;
