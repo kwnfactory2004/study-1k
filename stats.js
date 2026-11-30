@@ -8,8 +8,9 @@ export function yearLabel(year) {
   return `${ERAS[year[0]]}${n === 1 ? '元' : n}年度`;
 }
 
-// 試験は年度の次の年の3月に行われる（例: 令和元年度 → 令和2年3月）。H30年度の3月は平成31年
+// 試験は年度の次の年の3月に行われる（例: 令和元年度 → 令和2年3月）。H30年度の3月は令和元年（平成31年ではなく）
 export function examLabel(year) {
+  if (year === 'H30') return '令和元年3月実施';
   return `${ERAS[year[0]]}${Number(year.slice(1)) + 1}年3月実施`;
 }
 // 表示は実施日だけ（例: 平成24年3月実施）。年度名は出さない
