@@ -233,7 +233,7 @@ async function renderAnswers(year = state.meta.years[state.meta.years.length - 1
   document.getElementById('back').onclick = () => { location.hash = '#home'; };
   app.querySelectorAll('input[name="ay"]').forEach((el) => { el.onchange = () => renderAnswers(el.value); });
   try {
-    await loadYears([year]);
+    state.answerRows ??= await decryptBundle(state.key, await fetchBytes('data/answers.bin'));
   } catch {
     const b = document.getElementById('ayBody');
     if (state.current === 'answers' && b) b.textContent = '読み込めませんでした。通信を確認してください';
@@ -242,7 +242,7 @@ async function renderAnswers(year = state.meta.years[state.meta.years.length - 1
   const body = document.getElementById('ayBody');
   if (state.current !== 'answers' || !body) return;
   body.className = 'answer-grid';
-  body.innerHTML = state.bundles[year].map((q) => `<div class="ans"><span class="no">${q.no}</span><span class="val">${q.answer == null ? '全員正解' : q.answer}</span></div>`).join('');
+  body.innerHTML = [...state.answerRows[year]].map((a, i) => `<div class="ans"><span class="no">${i + 1}</span><span class="val">${a === '0' ? '全員正解' : a}</span></div>`).join('');
 }
 
 function setupBackupButtons() {
