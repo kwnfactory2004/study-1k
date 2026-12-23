@@ -228,7 +228,7 @@ function renderHome() {
 async function renderAnswers(year = state.meta.years[state.meta.years.length - 1]) {
   const chipsHtml = state.meta.years.map((y) => `<label class="chip"><input type="radio" name="ay" value="${esc(y)}" ${y === year ? 'checked' : ''}>${esc(examLabel(y).replace('3月実施', ''))}</label>`).join('');
   app.innerHTML = `${hero('ANSWERS')}<div class="card"><button class="secondary" id="back">← ホームへ</button>
-    <h2>${esc(yearLabelWithExam(year))} の答え</h2><div class="chips" id="ayChips">${chipsHtml}</div>
+    <h2>${esc(yearLabelWithExam(year))} の答え</h2><div class="chips even" id="ayChips">${chipsHtml}</div>
     <div id="ayBody" class="sub">読み込み中…</div></div>`;
   document.getElementById('back').onclick = () => { location.hash = '#home'; };
   app.querySelectorAll('input[name="ay"]').forEach((el) => { el.onchange = () => renderAnswers(el.value); });
