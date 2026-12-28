@@ -3,6 +3,7 @@ import { FIELDS, buildQueue, examLabel, fieldStats, isOldYear, questionId, recor
 import { MAX_BACKUP_BYTES, backupFileName, buildBackup, parseBackup } from './backup.js';
 import { resolvePage } from './route.js';
 import { dotText } from './dotfont.js';
+import { hideToast, showToast } from './toast.js';
 import { LoadError, errorMessage, isStaleKey } from './messages.js';
 
 const RECORDS_KEY = 'study1k.v1';
@@ -258,7 +259,8 @@ function setupBackupButtons() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    msg.textContent = `${a.download} を書き出しました`;
+    msg.textContent = '';
+    showToast('学習記録を書き出しました');
   };
   document.getElementById('import').onclick = () => file.click();
   file.onchange = async () => {
@@ -270,18 +272,30 @@ function setupBackupButtons() {
     if (result.error) { msg.textContent = result.error; return; }
     const n = Object.keys(result.records).length;
     if (!window.confirm(`${n}問ぶんの記録を読み込みます。今の記録は置き換わります（直前の記録は控えとして1つ残します）。よろしいですか？`)) {
-      msg.textContent = '読み込みをやめました';
+      msg.textContent = '';
+      showToast('読み込みをやめました');
       return;
     }
     try {
       localStorage.setItem(PREV_KEY, JSON.stringify({ records: state.records, flags: state.flags }));
     } catch { /* 控えが残せなくても続ける */ }
+    const before = { records: state.records, flags: state.flags };
     state.records = result.records;
     state.flags = result.flags;
     saveRecords();
     saveFlags();
     renderHome();
-    document.getElementById('backupMsg').textContent = `${n}問ぶんの記録を読み込みました`;
+    showToast(`${n}問ぶんの記録を読み込みました`, {
+      label: '元に戻す',
+      run: () => {
+        state.records = before.records;
+        state.flags = before.flags;
+        saveRecords();
+        saveFlags();
+        renderHome();
+        showToast('前の記録に戻しました');
+      },
+    });
   };
 }
 
@@ -501,12 +515,20 @@ function answer(choice) {
     ${explanationHtml(q)}`;
   const flag = document.getElementById('flag');
   if (flag) {
-    flag.onclick = () => {
+    const toggle = () => {
       state.flags = toggleFlag(state.flags, questionId(q));
       saveFlags();
       const on = state.flags.includes(questionId(q));
       flag.setAttribute('aria-pressed', String(on));
       flag.textContent = on ? '要確認の印を外す' : '解説がおかしい？ 要確認の印をつける';
+      return on;
+    };
+    flag.onclick = () => {
+      const on = toggle();
+      showToast(on ? '要確認の印をつけました' : '要確認の印を外しました', {
+        label: '元に戻す',
+        run: () => { toggle(); showToast('元に戻しました'); },
+      });
     };
   }
   document.getElementById('next').onclick = () => {
@@ -565,7 +587,10 @@ function render() {
     inQuiz: state.inQuiz,
     hasResults: state.results.length > 0,
   });
-  if (page !== state.current) window.scrollTo(0, 0);
+  if (page !== state.current) {
+    window.scrollTo(0, 0);
+    hideToast(); // 別の画面で「元に戻す」が押されないようにする
+  }
   state.current = page;
   if (page === 'lock') { renderLock(); return; }
   if (page !== 'quiz') state.inQuiz = false;
